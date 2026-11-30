@@ -30,3 +30,48 @@ blochNear(Q.apply(Q.basis(1),Q.rotation('Ry',Math.PI/2),0),1,0,0);
 blochNear(Q.apply(plus,Q.rotation('Rz',Math.PI/2),0),0,1,0);
 for(const phase of [0,.4,2,5]){let v=Q.pure(.71,1.3,phase);let p=Q.bloch(v),base=Q.bloch(Q.pure(.71,1.3));near(p.x,base.x);near(p.y,base.y);near(p.z,base.z)}
 console.log('Bloch state and rotation convention checks passed.');
+
+/* ---- Unit IV flagship: gates, rotations, fidelity, reduced states ---- */
+// axisRotation reproduces Rx/Ry/Rz exactly (not just up to phase) at matching angles.
+for(const [theta,axisName,xyz] of [[.37,'Rx',[1,0,0]],[.6,'Ry',[0,1,0]],[2,'Rz',[0,0,1]],[1.1,'Rx',[1,0,0]]]){
+  const U=Q.axisRotation(xyz[0],xyz[1],xyz[2],theta),V=Q.rotation(axisName,theta);
+  assert.ok(Q.unitary(U));
+  eq(U[0][0],V[0][0]);eq(U[0][1],V[0][1]);eq(U[1][0],V[1][0]);eq(U[1][1],V[1][1]);
+}
+// Y gate carries i phases
+const yv=Q.apply(Q.basis(1),Q.gates.Y,0);eq(yv[0],c());eq(yv[1],c(0,1));
+const yv1=Q.apply(Q.basis(1,1),Q.gates.Y,0);eq(yv1[0],c(0,-1));eq(yv1[1],c());
+// Z changes relative phase, not probabilities
+const plusS=[c(Math.SQRT1_2),c(Math.SQRT1_2)];const zplus=Q.apply(plusS,Q.gates.Z,0);
+near(Q.probs(plusS)[0],Q.probs(zplus)[0]);vec(zplus,[c(Math.SQRT1_2),c(-Math.SQRT1_2)]);
+// H² = I as matrices
+const HH=Q.matrixMul(Q.gates.H,Q.gates.H);eq(HH[0][0],c(1));eq(HH[0][1],c());eq(HH[1][0],c());eq(HH[1][1],c(1));
+// S² = Z, T² = S numerically
+const S2=Q.matrixMul(Q.gates.S,Q.gates.S);eq(S2[0][0],c(1));eq(S2[1][1],c(-1));eq(S2[1][0],c());
+const T2=Q.matrixMul(Q.gates.T,Q.gates.T);eq(T2[0][0],c(1));eq(T2[1][1],c(0,1));
+// CNOT sanity on all four basis states (q0 control)
+for(let i=0;i<4;i++)vec(Q.controlled(Q.basis(2,i),0,1),Q.basis(2,i<2?i:i^1));
+// Bell amplitudes with phases
+const bellP=Q.controlled(Q.apply(Q.basis(2),Q.gates.H,0),0,1);
+vec(bellP,[c(Math.SQRT1_2),c(),c(),c(Math.SQRT1_2)]);
+// reduced states of entangled pair are maximally mixed; product state is pure
+const r0=Q.reducedBloch(bellP,0),r1=Q.reducedBloch(bellP,1);
+near(r0.length,0);near(r1.length,0);near(r0.purity,.5);near(r1.purity,.5);
+const prod=Q.tensor(Q.basis(1),Q.basis(1,1)),rp=Q.reducedBloch(prod,0);near(rp.length,1);near(rp.z,1);near(rp.purity,1);
+// partial density matrices are positive and trace-1
+for(const i of [0,1,2,3]){const rho=Q.densityMatrix(Q.basis(2,i),0);near(rho[0][0].r+rho[1][1].r,1);assert.ok(Q.abs2(rho[0][1])<1e-12)}
+// fidelity is global-phase invariant
+const g=c(Math.cos(2.3),Math.sin(2.3));
+const phaseState=[Q.mul(g,c(Math.SQRT1_2)),Q.mul(g,c(Math.SQRT1_2))];
+near(Q.fidelity(phaseState,plusS),1);near(Q.fidelity(bellP,bellP),1);near(Q.fidelity(Q.basis(2,0),Q.basis(2,3)),0);
+// rotation matrices sample: Ry keeps amplitudes real
+const ry=Q.rotation('Ry',1.234);assert.ok(Math.abs(ry[0][1].i)<1e-12 && Math.abs(ry[1][0].i)<1e-12);
+const rx=Q.rotation('Rx',1.234);assert.ok(Math.abs(rx[0][1].r)<1e-12 && Math.abs(rx[1][0].r)<1e-12);
+// Rz is diagonal with unit-modulus phases; probabilities unchanged
+const rzv=Q.apply(Q.pure(1.1,.4),Q.rotation('Rz',.7),0);near(Q.probs(rzv)[0],Q.probs(Q.pure(1.1,.4))[0]);
+// measurement probabilities sum to one on a superposition
+const psum=Q.probs(Q.apply(Q.apply(Q.basis(1),Q.gates.H,0),Q.gates.T,0)).reduce((a,b)=>a+b,0);near(psum,1);
+// seeded shots approximate the theoretical distribution (deterministic LCG)
+let seed=123456789;const lcg=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+const counts=Q.shots(plusS,20000,lcg);near(counts[0]/20000,.5,.02);
+console.log('Unit IV flagship gate, rotation, fidelity and reduced-state checks passed.');
