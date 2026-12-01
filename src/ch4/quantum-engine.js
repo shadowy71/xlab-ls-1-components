@@ -27,6 +27,14 @@ function measure(v,qs,outcome,rng=Math.random){validate(v);const n=qubits(v);if(
 function pure(theta,phi,global=0){const g=c(Math.cos(global),Math.sin(global));return [mul(g,c(Math.cos(theta/2))),mul(g,c(Math.sin(theta/2)*Math.cos(phi),Math.sin(theta/2)*Math.sin(phi)))]}
 function bloch(v){validate(v);if(v.length!==2)throw Error('Bloch sphere requires one qubit');const ab=mul(conj(v[0]),v[1]);return {x:2*ab.r,y:2*ab.i,z:abs2(v[0])-abs2(v[1])}}
 function teleport(input,outcome){validate(input);if(input.length!==2)throw Error('Input must be one qubit');let v=tensor(tensor(input,basis(1)),basis(1));const initial=v;v=apply(v,gates.H,1);v=controlled(v,1,2);const pair=v;v=controlled(v,0,1);v=apply(v,gates.H,0);const before=v;const m=measure(v,[0,1],outcome);v=m.state;const collapsed=v;if(m.outcome&1)v=apply(v,gates.X,2);if(m.outcome&2)v=apply(v,gates.Z,2);const base=m.outcome*2,bob=[v[base],v[base+1]];return {initial,pair,before,collapsed,final:v,outcome:m.outcome,probability:m.probability,bob,fidelity:abs2(inner(input,bob))}}
-const api={c,add,sub,mul,div,conj,abs2,scale,norm2,normalize,inner,outer,tensor,adjoint,matrixMul,unitary,gates,rotation,validate,apply,controlled,swap,basis,probs,shots,measure,pure,bloch,teleport};
+// Axis–angle rotation U(n,θ) = cos(θ/2)I − i·sin(θ/2)(n·σ); axis need not be normalized.
+function axisRotation(nx,ny,nz,angle){const len=Math.hypot(nx,ny,nz);if(!Number.isFinite(len)||len<1e-12)throw Error('Rotation axis must be a non-zero finite vector');nx/=len;ny/=len;nz/=len;const a=Math.cos(angle/2),s=Math.sin(angle/2);return [[c(a,-s*nz),c(-s*ny,-s*nx)],[c(s*ny,-s*nx),c(a,s*nz)]]}
+// Global-phase-invariant pure-state fidelity |⟨ψ|φ⟩|².
+function fidelity(a,b){if(a.length!==b.length)throw Error('State dimensions differ');validate(a);validate(b);return abs2(inner(a,b))}
+// Reduced density matrix of qubit q for a general pure state (partial trace).
+function densityMatrix(v,q){validate(v);const n=qubits(v),mask=bit(n,q);if(q<0||q>=n)throw Error('Invalid qubit index');const rho=[[c(),c()],[c(),c()]];for(let i=0;i<v.length;i++)for(let j=0;j<v.length;j++){if((i&~mask)!==(j&~mask))continue;const ii=(i&mask)?1:0,jj=(j&mask)?1:0;rho[ii][jj]=add(rho[ii][jj],mul(v[i],conj(v[j])))}return rho}
+// Bloch vector + purity of qubit q's reduced state. |r|=1 pure, |r|=0 maximally mixed (inside the sphere).
+function reducedBloch(v,q){const rho=densityMatrix(v,q);const x=2*rho[0][1].r,y=2*rho[0][1].i,z=rho[0][0].r-rho[1][1].r;const rr=Math.hypot(x,y,z);const purity=rho[0][0].r*rho[0][0].r+rho[1][1].r*rho[1][1].r+2*abs2(rho[0][1]);return {x,y,z,length:Math.min(1,rr),purity:Math.min(1,purity),mixed:rr<1-1e-9}}
+const api={c,add,sub,mul,div,conj,abs2,scale,norm2,normalize,inner,outer,tensor,adjoint,matrixMul,unitary,gates,rotation,axisRotation,fidelity,densityMatrix,reducedBloch,validate,apply,controlled,swap,basis,probs,shots,measure,pure,bloch,teleport};
 root.QuantumEngine=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
