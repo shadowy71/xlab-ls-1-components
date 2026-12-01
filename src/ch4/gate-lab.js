@@ -66,7 +66,7 @@ function create(host){
   };
   host.innerHTML=`<div class="gl-wrap">
   <div class="gl-toprow">
-    <div class="gl-title"><span class="gl-kicker">LIVE EXPERIMENT</span><h3>Quantum Gates &amp; Bloch Sphere</h3></div>
+    <div class="gl-title"><span class="gl-live"><i></i>LIVE EXPERIMENT</span><h3>Quantum Gates &amp; Bloch Sphere</h3></div>
     <div class="gl-modeswitch" role="tablist" aria-label="Qubit register size">
       <button type="button" role="tab" data-mode="1" aria-selected="true" class="active">1&nbsp;qubit</button>
       <button type="button" role="tab" data-mode="2" aria-selected="false">2&nbsp;qubits · CNOT &amp; Bell</button>

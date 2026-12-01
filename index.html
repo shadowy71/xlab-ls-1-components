@@ -475,6 +475,7 @@ select:focus-visible{outline:2px solid var(--accent); outline-offset:1px; border
 <link rel="stylesheet" href="src/ui/visualization.css">
 </head>
 <body>
+<script>try{if(localStorage.getItem('xlaab.sidebar')==='collapsed')document.body.classList.add('sidebar-collapsed')}catch(e){}</script>
 
 <!-- ============ NAV BAR ============ -->
 <nav>
@@ -526,6 +527,9 @@ select:focus-visible{outline:2px solid var(--accent); outline-offset:1px; border
     </div>
     <div class="sidebar-foot"><span class="status-mark"></span><span>Interactive science lab</span></div>
   </aside>
+  <button class="sidebar-collapse-toggle" id="sidebarCollapseToggle" type="button" aria-expanded="true" aria-controls="courseSidebar" aria-label="Collapse course navigation" title="Collapse navigation">
+    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 3.2 5.4 7l3.8 3.8"/></svg>
+  </button>
   <main id="main"></main>
 </div>
 
@@ -2885,6 +2889,32 @@ function setSidebarOpen(open){
 }
 menuBtn.addEventListener('click', ()=>setSidebarOpen(!document.body.classList.contains('sidebar-open')));
 sidebarScrim.addEventListener('click', ()=>setSidebarOpen(false));
+// Desktop sidebar collapse: edge toggle hides the persistent navigation column entirely.
+// Narrow (<=700px) keeps the off-canvas overlay model instead. State persists via localStorage.
+const sidebarCollapseToggle = document.getElementById('sidebarCollapseToggle');
+const courseSidebar = document.getElementById('courseSidebar');
+const sidebarMedia = window.matchMedia('(max-width: 700px)');
+const SIDEBAR_KEY = 'xlaab.sidebar';
+function setSidebarCollapsed(collapsed, persist = true) {
+  if (sidebarMedia.matches) collapsed = false; // off-canvas model wins on narrow screens
+  document.body.classList.toggle('sidebar-collapsed', collapsed);
+  if (courseSidebar) {
+    if (collapsed) courseSidebar.setAttribute('inert', ''); else courseSidebar.removeAttribute('inert');
+    courseSidebar.setAttribute('aria-hidden', String(collapsed));
+  }
+  if (sidebarCollapseToggle) {
+    sidebarCollapseToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarCollapseToggle.setAttribute('aria-label', collapsed ? 'Expand course navigation' : 'Collapse course navigation');
+    sidebarCollapseToggle.setAttribute('title', collapsed ? 'Expand navigation' : 'Collapse navigation');
+  }
+  if (persist) { try { localStorage.setItem(SIDEBAR_KEY, collapsed ? 'collapsed' : 'open'); } catch (e) { /* storage unavailable */ } }
+}
+sidebarCollapseToggle?.addEventListener('click', () => setSidebarCollapsed(!document.body.classList.contains('sidebar-collapsed')));
+try { if (localStorage.getItem(SIDEBAR_KEY) === 'collapsed') setSidebarCollapsed(true, false); } catch (e) { /* storage unavailable */ }
+sidebarMedia.addEventListener('change', e => {
+  if (e.matches) setSidebarCollapsed(false, false);
+  else { try { if (localStorage.getItem(SIDEBAR_KEY) === 'collapsed') setSidebarCollapsed(true, false); } catch (err) { /* storage unavailable */ } }
+});
 document.querySelectorAll('.chapter-tab').forEach(btn=>btn.addEventListener('click', ()=>setSidebarOpen(false)));
 pillBar.addEventListener('click', e=>{ if(e.target.closest('.pill')) setSidebarOpen(false); });
 document.addEventListener('keydown', e=>{ if(e.key === 'Escape') setSidebarOpen(false); });
