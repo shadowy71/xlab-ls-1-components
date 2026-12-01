@@ -71,10 +71,15 @@ function create(host){
       <button type="button" role="tab" data-mode="1" aria-selected="true" class="active">1&nbsp;qubit</button>
       <button type="button" role="tab" data-mode="2" aria-selected="false">2&nbsp;qubits · CNOT &amp; Bell</button>
     </div>
-    <button type="button" class="gl-fs" data-gl="fullscreen" title="Toggle fullscreen laboratory">⛶ Fullscreen</button>
+    <div class="gl-toprow-actions">
+      <button type="button" class="gl-topbtn" data-gl="mathToggle" aria-expanded="false" aria-controls="gl-math-drawer"><span class="gl-topbtn-ico">ƒ</span>Math</button>
+      <button type="button" class="gl-topbtn" data-gl="challengeToggle" aria-expanded="false" aria-controls="gl-challenge-drawer"><span class="gl-topbtn-ico">◆</span>Challenges <b data-gl="challengeBadge">0/6</b></button>
+      <button type="button" class="gl-fs" data-gl="fullscreen" title="Toggle fullscreen laboratory">⛶ Fullscreen</button>
+    </div>
   </div>
 
-  <div class="gl-main">
+  <div class="gl-body">
+    <div class="gl-left">
     <section class="gl-stage" aria-label="Bloch sphere stage">
       <div class="gl-stage-head"><span class="gl-kicker">BLOCH SPHERE</span><span class="gl-stage-meta" data-gl="sphereMeta">pure state · |r⃗| = 1</span></div>
       <div class="gl-scene-zone">
@@ -96,6 +101,22 @@ function create(host){
       </div>
       <div class="gl-readout" data-gl="readout" aria-live="polite"></div>
     </section>
+
+    <section class="gl-panel gl-circuit-panel">
+      <div class="gl-panel-head"><span class="gl-kicker">CIRCUIT WORKSPACE</span>
+        <div class="gl-exec" role="group" aria-label="Execution controls">
+          <button type="button" data-exec="rewind" title="Rewind to the initial state">⏮ Reset</button>
+          <button type="button" data-exec="back" title="Step back one gate">◂ Back</button>
+          <button type="button" data-exec="next" class="primary" title="Execute the next gate">Step ▸</button>
+          <button type="button" data-exec="run" class="primary" title="Re-run the whole circuit from the start">Run ▸▸</button>
+          <button type="button" data-exec="undo" title="Remove the last appended gate">Undo</button>
+          <button type="button" data-exec="clear" title="Remove every gate">Clear</button>
+        </div>
+      </div>
+      <div class="gl-circuit" data-gl="circuit" aria-label="Quantum circuit — drop gates here"></div>
+      <div class="gl-history" data-gl="history" aria-label="Gate history"></div>
+    </section>
+    </div>
 
     <aside class="gl-inspector">
       <section class="gl-panel gl-init">
@@ -140,25 +161,8 @@ function create(host){
         </details>
         <div class="gl-gate-detail" data-gl="gateDetail" aria-live="polite"></div>
       </section>
-    </aside>
-  </div>
 
-  <div class="gl-bottom">
-    <section class="gl-panel gl-circuit-panel">
-      <div class="gl-panel-head"><span class="gl-kicker">CIRCUIT WORKSPACE</span>
-        <div class="gl-exec" role="group" aria-label="Execution controls">
-          <button type="button" data-exec="rewind" title="Rewind to the initial state">⏮ Reset</button>
-          <button type="button" data-exec="back" title="Step back one gate">◂ Back</button>
-          <button type="button" data-exec="next" class="primary" title="Execute the next gate">Step ▸</button>
-          <button type="button" data-exec="run" class="primary" title="Re-run the whole circuit from the start">Run ▸▸</button>
-          <button type="button" data-exec="undo" title="Remove the last appended gate">Undo</button>
-          <button type="button" data-exec="clear" title="Remove every gate">Clear</button>
-        </div>
-      </div>
-      <div class="gl-circuit" data-gl="circuit" aria-label="Quantum circuit — drop gates here"></div>
-      <div class="gl-history" data-gl="history" aria-label="Gate history"></div>
-    </section>
-    <section class="gl-panel gl-measure-panel">
+      <section class="gl-panel gl-measure-panel">
       <div class="gl-panel-head"><span class="gl-kicker">MEASUREMENT LAB</span><span class="gl-panel-note">Born rule · P(i) = |αᵢ|²</span></div>
       <div class="gl-measure-btns" role="group" aria-label="Sampling controls">
         <button type="button" data-shots="1">1 shot</button>
@@ -169,12 +173,15 @@ function create(host){
         <button type="button" class="quiet" data-gl="reinit">Reinitialise</button>
       </div>
       <div class="gl-histogram" data-gl="histogram"></div>
-      <p class="gl-fine">One shot gives one outcome and collapses the state to that eigenvector. Ensembles sample the Born distribution without disturbing |ψ⟩ — frequencies converge to |αᵢ|².</p>
+      <p class="gl-fine">One shot collapses the state to that eigenvector; ensembles sample the Born distribution — frequencies → |αᵢ|².</p>
     </section>
+    </aside>
   </div>
 
-  <details class="gl-panel gl-math" data-gl="mathPanel">
-    <summary><span class="gl-kicker">MATHEMATICS</span> Derivation of the last operation, unitarity and conventions</summary>
+  <aside class="gl-drawer gl-drawer-math" data-gl="mathDrawer" id="gl-math-drawer" role="dialog" aria-modal="false" aria-label="Mathematical derivation" aria-hidden="true">
+    <div class="gl-drawer-head"><span class="gl-kicker">MATHEMATICS</span><button type="button" class="gl-drawer-close" data-gl="mathClose" aria-label="Close mathematics panel">✕</button></div>
+    <div class="gl-drawer-body">
+    <p class="gl-drawer-sub">Derivation of the last operation — matrix, substitution, Bloch rotation and unitarity conventions.</p>
     <div class="gl-math-intro">
       <span data-tex="|\\psi'\\rangle = U\\,|\\psi\\rangle" data-display="true"></span>
       <span data-tex="U^\\dagger U = I"></span>
@@ -183,13 +190,17 @@ function create(host){
       <span data-tex="|\\Phi^+\\rangle = \\tfrac{1}{\\sqrt{2}}\\left(|00\\rangle + |11\\rangle\\right)" data-display="true"></span>
     </div>
     <div class="gl-math-dynamic" data-gl="mathDynamic"></div>
-  </details>
+    </div>
+  </aside>
 
-  <section class="gl-panel gl-challenges">
-    <div class="gl-panel-head"><span class="gl-kicker">EXPERIMENT CHALLENGES</span><span class="gl-panel-note" data-gl="challengeScore">0 / 6 solved</span></div>
+  <div class="gl-backdrop" data-gl="backdrop" hidden></div>
+  <aside class="gl-drawer gl-drawer-challenges" data-gl="challengeDrawer" id="gl-challenge-drawer" role="dialog" aria-modal="false" aria-label="Experiment challenges" aria-hidden="true">
+    <div class="gl-drawer-head"><span class="gl-kicker">EXPERIMENT CHALLENGES</span><div class="gl-drawer-head-right"><span class="gl-panel-note" data-gl="challengeScore">0 / 6 solved</span><button type="button" class="gl-drawer-close" data-gl="challengeClose" aria-label="Close challenges">✕</button></div></div>
+    <div class="gl-drawer-body">
+    <p class="gl-drawer-sub">Six graded experiments on the live engine. Solve them with gates — verification uses global-phase-invariant fidelity |⟨ψ_target|ψ⟩|² ≥ 0.999.</p>
     <div class="gl-challenge-grid" data-gl="challenges"></div>
-    <p class="gl-fine gl-challenge-note">Verification uses global-phase-invariant fidelity: |⟨ψ_target|ψ⟩|² ≥ 0.999. Challenges load real states into the same engine and circuit above — solve them with the gates, not with the presets.</p>
-  </section>
+    </div>
+  </aside>
 </div>`;
   const $=s=>host.querySelector(s);
   const wrap=$('.gl-wrap'),sceneEl=$('[data-gl=scene]'),twoD=$('[data-gl=fallback2d]'),hintEl=$('[data-gl=hint]'),sphereMeta=$('[data-gl=sphereMeta]'),readout=$('[data-gl=readout]'),histogram=$('[data-gl=histogram]'),circuitBox=$('[data-gl=circuit]'),historyBox=$('[data-gl=history]'),presetsBox=$('[data-gl=presets]'),gateDetail=$('[data-gl=gateDetail]'),mathDynamic=$('[data-gl=mathDynamic]');
@@ -338,7 +349,7 @@ function create(host){
 
   /* ---------- circuit SVG ---------- */
   function circuitSVG(){
-    const two=S.mode===2,rowH=54,h=two?150:96,width=Math.max(600,170+S.ops.length*64),end=width-40,y0=34,y1=34+rowH;
+    const two=S.mode===2,rowH=46,h=two?124:76,width=Math.max(600,170+S.ops.length*64),end=width-40,y0=29,y1=29+rowH;
     let el='<text x="10" y="'+(y0+4)+'" class="gl-wire-label">q0</text><line x1="52" y1="'+y0+'" x2="'+end+'" y2="'+y0+'" class="gl-wire"/>';
     if(two)el+='<text x="10" y="'+(y1+4)+'" class="gl-wire-label">q1</text><line x1="52" y1="'+y1+'" x2="'+end+'" y2="'+y1+'" class="gl-wire"/>';
     S.ops.forEach((g,i)=>{
@@ -347,18 +358,18 @@ function create(host){
         const cy=(g.control??0)===0?y0:y1,ty=(g.control??0)===0?y1:y0;
         el+='<line x1="'+x+'" y1="'+cy+'" x2="'+x+'" y2="'+ty+'" class="gl-conn '+(done?'gl-done-stroke':'gl-pend-stroke')+'"/>';
         el+='<circle cx="'+x+'" cy="'+cy+'" r="5.5" class="'+(done?'gl-done-fill':'gl-pend-fill')+'"/>';
-        if(g.name==='CNOT'){el+='<circle cx="'+x+'" cy="'+ty+'" r="10" class="gl-target '+(done?'gl-done-stroke':'gl-pend-stroke')+'"/><path d="M'+(x-7)+' '+ty+'h14 M'+x+' '+(ty-7)+'v14" class="'+(done?'gl-done-stroke':'gl-pend-stroke')+'" stroke-width="2" fill="none"/>'}
+        if(g.name==='CNOT'){el+='<circle cx="'+x+'" cy="'+ty+'" r="9" class="gl-target '+(done?'gl-done-stroke':'gl-pend-stroke')+'"/><path d="M'+(x-6.5)+' '+ty+'h13 M'+x+' '+(ty-6.5)+'v13" class="'+(done?'gl-done-stroke':'gl-pend-stroke')+'" stroke-width="1.8" fill="none"/>'}
         else if(g.name==='CZ'){el+='<circle cx="'+x+'" cy="'+ty+'" r="5.5" class="'+(done?'gl-done-fill':'gl-pend-fill')+'"/>'}
-        else{el+='<path d="M'+(x-7)+' '+(y0-7)+'l14 14m0-14l-14 14M'+(x-7)+' '+(y1-7)+'l14 14m0-14l-14 14" class="gl-swapcross '+(done?'gl-done-stroke':'gl-pend-stroke')+'" fill="none"/>'}
+        else{el+='<path d="M'+(x-6)+' '+(y0-6)+'l12 12m0-12l-12 12M'+(x-6)+' '+(y1-6)+'l12 12m0-12l-12 12" class="gl-swapcross '+(done?'gl-done-stroke':'gl-pend-stroke')+'" fill="none"/>'}
       }else{
         const y=(g.q||0)===1?y1:y0,label=g.name;
-        el+='<rect x="'+(x-19)+'" y="'+(y-16)+'" width="38" height="32" rx="6" class="gl-gatebox'+(done?' done':'')+' '+(done?'gl-done-stroke':'gl-pend-stroke')+'"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" class="gl-gatesym '+(done?'gl-done-fill':'gl-pend-fill')+'">'+label+'</text>';
+        el+='<rect x="'+(x-17)+'" y="'+(y-13)+'" width="34" height="26" rx="5" class="gl-gatebox'+(done?' done':'')+' '+(done?'gl-done-stroke':'gl-pend-stroke')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" class="gl-gatesym '+(done?'gl-done-fill':'gl-pend-fill')+'">'+label+'</text>';
       }
     });
     // playhead + meters
     const px=96+S.cursor*64-32;
-    if(S.ops.length)el+='<line x1="'+px+'" y1="8" x2="'+px+'" y2="'+(h-8)+'" class="gl-playhead"/>';
-    const meters=(y)=>'<g class="gl-meter"><rect x="'+(end+4)+'" y="'+(y-11)+'" width="22" height="22" rx="4"/><path d="M'+(end+8)+' '+(y+3)+'a7 7 0 0 1 14 0" /><line x1="'+(end+15)+'" y1="'+(y+3)+'" x2="'+(end+21)+'" y2="'+(y-5)+'"/></g>';
+    if(S.ops.length)el+='<line x1="'+px+'" y1="6" x2="'+px+'" y2="'+(h-6)+'" class="gl-playhead"/>';
+    const meters=(y)=>'<g class="gl-meter"><rect x="'+(end+4)+'" y="'+(y-10)+'" width="20" height="20" rx="4"/><path d="M'+(end+8)+' '+(y+2.5)+'a6 6 0 0 1 12 0" /><line x1="'+(end+14)+'" y1="'+(y+2.5)+'" x2="'+(end+19)+'" y2="'+(y-5.5)+'"/></g>';
     el+=meters(y0);if(two)el+=meters(y1);
     return '<svg viewBox="0 0 '+width+' '+h+'" style="min-width:'+width+'px;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Circuit with '+S.ops.length+' gates, '+S.cursor+' executed, initial state '+S.baseName+'">'+el+'</svg><div class="gl-circuit-foot"><span>init '+S.baseName+'</span><span>step '+S.cursor+' / '+S.ops.length+'</span></div>';
   }
@@ -439,8 +450,10 @@ function create(host){
 
   /* ---------- challenges ---------- */
   const challengesBox=$('[data-gl=challenges]'),challengeScore=$('[data-gl=challengeScore]');
+  const challengeBadge=$('[data-gl=challengeBadge]');
   function renderChallenges(){
     challengeScore.textContent=S.solved.size+' / '+CHALLENGES.length+' solved';
+    if(challengeBadge)challengeBadge.textContent=S.solved.size+'/'+CHALLENGES.length;
     challengesBox.innerHTML=CHALLENGES.map(ch=>{
       const solved=S.solved.has(ch.id),active=S.challenge===ch.id;
       return '<article class="gl-challenge'+(solved?' solved':'')+(active?' active':'')+'" data-challenge="'+ch.id+'">'
@@ -652,6 +665,19 @@ function create(host){
     if(wrap.requestFullscreen)wrap.requestFullscreen().catch(()=>setStatus('Fullscreen is not available on this device.'));
     else setStatus('Fullscreen is not available on this device.');
   });
+  // drawers: Math derivation + challenges live behind toggles, never in page scroll
+  const mathDrawer=$('[data-gl=mathDrawer]'),challengeDrawer=$('[data-gl=challengeDrawer]'),backdrop=$('[data-gl=backdrop]');
+  const setDrawer=(d,openIt)=>{d.classList.toggle('open',openIt);d.setAttribute('aria-hidden',String(!openIt));const t=d===mathDrawer?$('[data-gl=mathToggle]'):$('[data-gl=challengeToggle]');if(t)t.setAttribute('aria-expanded',String(openIt))};
+  const closeDrawers=()=>{setDrawer(mathDrawer,false);setDrawer(challengeDrawer,false);backdrop.hidden=true;backdrop.classList.remove('open')};
+  const raf=typeof requestAnimationFrame==='function'?requestAnimationFrame:fn=>setTimeout(fn,16);
+  const openDrawer=d=>{const other=d===mathDrawer?challengeDrawer:mathDrawer;setDrawer(other,false);setDrawer(d,true);backdrop.hidden=false;raf(()=>backdrop.classList.add('open'))};
+  on($('[data-gl=mathToggle]'),'click',()=>mathDrawer.classList.contains('open')?closeDrawers():openDrawer(mathDrawer));
+  on($('[data-gl=challengeToggle]'),'click',()=>challengeDrawer.classList.contains('open')?closeDrawers():openDrawer(challengeDrawer));
+  on($('[data-gl=mathClose]'),'click',closeDrawers);
+  on($('[data-gl=challengeClose]'),'click',closeDrawers);
+  on(backdrop,'click',closeDrawers);
+  on(document,'keydown',e=>{if(e.key==='Escape')closeDrawers()});
+
   // camera toolbar
   host.querySelectorAll('[data-camera]').forEach(b=>on(b,'click',()=>{
     if(!viewer)return;const v=b.dataset.camera;
@@ -743,6 +769,17 @@ function create(host){
   }
 
   /* ---------- boot ---------- */
+  // fit the console exactly into the remaining viewport — the page never scrolls
+  const fitConsole=()=>{
+    if(dead)return;
+    if(document.fullscreenElement===wrap){wrap.style.height='100dvh';return}
+    const top=wrap.getBoundingClientRect().top;
+    wrap.style.height=Math.max(520,Math.floor(window.innerHeight-top-10))+'px';
+  };
+  on(window,'resize',fitConsole);
+  on(document,'fullscreenchange',fitConsole);
+  fitConsole();
+
   renderPresets();
   renderGateDetail();
   selectGate('H');
